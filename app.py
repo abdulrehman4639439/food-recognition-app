@@ -16,11 +16,17 @@ def load_model():
 
 model = load_model()
 
-conf_threshold = st.slider("Confidence Threshold", 0.10, 0.90, 0.25, 0.05)
+# Model ki trained classes dikhayein taake verify ho sake
+with st.expander("Model ki Trained Classes Dekhein"):
+    st.write(list(model.names.values()))
+
+# Default confidence 0.05 aur minimum 0.01 rakha hai
+conf_threshold = st.slider("Confidence Threshold", 0.01, 0.90, 0.05, 0.01)
 uploaded_file = st.file_uploader("Food Image Upload Karein", type=["jpg", "jpeg", "png", "webp"])
 
 if uploaded_file is not None:
-    image = Image.open(uploaded_file)
+    # RGB mein convert karein taake PNG/RGBA ka masla na aaye
+    image = Image.open(uploaded_file).convert("RGB")
     st.image(image, caption="Uploaded Image", use_container_width=True)
 
     with st.spinner("Food items detect ho rahay hain..."):
@@ -37,4 +43,5 @@ if uploaded_file is not None:
             for food, count in counts.items():
                 st.write(f"- **{food}**: {count}")
         else:
-            st.warning("Is tasveer mein koi food item detect nahi hua. Confidence kam kar ke try karein.")
+            st.warning("Koi item detect nahi hua. Slider ko 0.01 par kar ke check karein.")
+
